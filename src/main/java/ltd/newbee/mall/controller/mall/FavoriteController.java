@@ -53,6 +53,7 @@ public class FavoriteController {
         List<NewBeeMallUserFavoriteVO> favoriteList =
                 newBeeMallUserFavoriteService.getFavoriteList(user.getUserId());
 
+        request.setAttribute("path", "favorite");
         request.setAttribute("favoriteList", favoriteList);
         return "mall/my-favorite";
     }

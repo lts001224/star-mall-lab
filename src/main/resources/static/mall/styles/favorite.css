@@ -1,0 +1,252 @@
+/* 我的收藏页面样式 */
+
+#personal {
+    width: 100%;
+    height: auto;
+    background: #f5f5f5;
+    padding-bottom: 20px;
+    padding-top: 20px;
+}
+
+#personal .self-info {
+    width: 1226px;
+}
+
+#personal .self-info .lfnav {
+    width: 234px;
+    height: 500px;
+    background: #fff;
+}
+
+#personal .self-info .lfnav .nav_title {
+    width: 234px;
+    height: 40px;
+    line-height: 40px;
+    font-size: 19px;
+    margin: 30px 20px 10px 40px;
+    color: #333;
+}
+
+#personal .self-info .lfnav .title_list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#personal .self-info .lfnav .title_list ul li {
+    display: block;
+    width: 194px;
+    height: 40px;
+    line-height: 40px;
+    padding-left: 40px;
+}
+
+#personal .self-info .lfnav .title_list ul li .active {
+    color: #1baeae;
+    font-weight: bold;
+}
+
+#personal .self-info .lfnav .title_list ul li a {
+    color: #757575;
+}
+
+#personal .self-info .lfnav .title_list ul li a:hover {
+    color: #1baeae;
+}
+
+#personal .self-info .intro {
+    width: 978px;
+    background: #fff;
+}
+
+.uc-main-box {
+    padding: 36px 0;
+}
+
+.uc-box {
+    background: #fff;
+}
+
+.uc-content-box {
+    margin: 0 48px;
+}
+
+.favorite-box .box-hd .title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 68px;
+    color: #757575;
+}
+
+.favorite-box .box-hd small {
+    margin-left: 12px;
+    font-size: 13px;
+    color: #999;
+}
+
+.favorite-list {
+    margin: 0;
+    padding: 10px 0 30px;
+    list-style: none;
+}
+
+.favorite-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 140px;
+    padding: 20px 0;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.favorite-thumb {
+    width: 100px;
+    height: 100px;
+    margin-right: 24px;
+    flex: 0 0 100px;
+    border: 1px solid #f0f0f0;
+    background: #fff;
+}
+
+.favorite-thumb img {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
+
+.favorite-info {
+    flex: 1;
+    min-width: 0;
+    padding-right: 24px;
+}
+
+.favorite-name {
+    margin: 0 0 12px;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.favorite-name a {
+    color: #333;
+}
+
+.favorite-name a:hover {
+    color: #1baeae;
+}
+
+.favorite-time {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #999;
+}
+
+.favorite-price {
+    margin: 0;
+    color: #f05b72;
+    font-weight: bold;
+}
+
+.favorite-price .price-symbol {
+    font-size: 14px;
+}
+
+.favorite-price .price-num {
+    font-size: 24px;
+}
+
+.favorite-price .price-unit {
+    font-size: 13px;
+}
+
+.favorite-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 128px;
+    flex: 0 0 128px;
+}
+
+.btn {
+    display: inline-block;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid #1baeae;
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #1baeae;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #179999;
+    color: #fff;
+}
+
+.btn-line-gray {
+    background: #fff;
+    border-color: #b0b0b0;
+    color: #757575;
+}
+
+.btn-line-gray:hover {
+    border-color: #1baeae;
+    color: #1baeae;
+}
+
+.btn-danger-line {
+    background: #fff;
+    border-color: #f05b72;
+    color: #f05b72;
+}
+
+.btn-danger-line:hover {
+    background: #f05b72;
+    color: #fff;
+}
+
+.favorite-empty {
+    padding: 50px 0 70px;
+    text-align: center;
+}
+
+.favorite-empty img {
+    width: 180px;
+    height: 180px;
+    opacity: 0.8;
+}
+
+.favorite-empty p {
+    margin: 18px 0 22px;
+    font-size: 15px;
+    color: #757575;
+}
+
+.favorite-empty .btn {
+    width: 120px;
+}
+
+.favorite-item.fade-out {
+    opacity: 0;
+    transform: translateX(20px);
+    transition: all 0.25s ease;
+}
+
+@media (max-width: 1280px) {
+    #personal .self-info,
+    #personal .self-info .intro {
+        width: 96%;
+    }
+
+    #personal .self-info .intro {
+        width: calc(100% - 234px);
+    }
+}

@@ -1,0 +1,90 @@
+<!-- Copyright (c) 2019-2020 十三 all rights reserved. -->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="mall/header::head-fragment('NewBee商城-我的收藏','favorite')">
+</head>
+<body>
+<header th:replace="mall/header::header-fragment"></header>
+<nav th:replace="mall/header::nav-fragment"></nav>
+
+<div id="personal">
+    <div class="self-info center">
+        <div th:replace="mall/personal-sidebar::sidebar-fragment"></div>
+
+        <div class="intro fr">
+            <div class="uc-box uc-main-box">
+                <div class="uc-content-box favorite-box">
+                    <div class="box-hd">
+                        <h1 class="title">我的收藏
+                            <small>收藏的商品会保存在这里，方便你随时查看和购买。</small>
+                        </h1>
+                    </div>
+
+                    <div class="box-bd">
+                        <!-- 空状态 -->
+                        <div id="favoriteEmpty" class="favorite-empty"
+                             th:if="${#lists.isEmpty(favoriteList)}">
+                            <img th:src="@{/mall/image/null-content.png}" alt="暂无收藏商品">
+                            <p>你还没有收藏任何商品</p>
+                            <a class="btn btn-primary" th:href="@{/index}">去逛逛</a>
+                        </div>
+
+                        <!-- 收藏列表 -->
+                        <div id="favoriteListWrap" th:unless="${#lists.isEmpty(favoriteList)}">
+                            <ul class="favorite-list">
+                                <li class="favorite-item" th:each="item : ${favoriteList}">
+                                    <div class="favorite-thumb">
+                                        <a th:href="@{'/goods/detail/'+${item.goodsId}}" target="_blank">
+                                            <img th:src="@{${item.goodsCoverImg}}"
+                                                 th:alt="${item.goodsName}" width="100" height="100">
+                                        </a>
+                                    </div>
+
+                                    <div class="favorite-info">
+                                        <p class="favorite-name">
+                                            <a target="_blank"
+                                               th:href="@{'/goods/detail/'+${item.goodsId}}"
+                                               th:text="${item.goodsName}">商品名称</a>
+                                        </p>
+                                        <p class="favorite-time">
+                                            收藏时间：
+                                            <span th:text="${item.createTime}">2026-12-29 10:00:00</span>
+                                        </p>
+                                        <p class="favorite-price">
+                                            <span class="price-symbol">¥</span>
+                                            <span class="price-num"
+                                                  th:text="${item.sellingPrice}">0</span>
+                                            <span class="price-unit">.00</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="favorite-actions">
+                                        <a class="btn btn-small btn-line-gray"
+                                           target="_blank"
+                                           th:href="@{'/goods/detail/'+${item.goodsId}}">查看商品</a>
+                                        <button type="button"
+                                                class="btn btn-small btn-danger-line js-cancel-favorite"
+                                                th:data-goods-id="${item.goodsId}">
+                                            取消收藏
+                                        </button>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="clear"></div>
+
+<div th:replace="mall/footer::footer-fragment"></div>
+
+<script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/admin/plugins/sweetalert2/sweetalert2.all.min.js}"></script>
+<script th:src="@{/mall/js/search.js}" type="text/javascript"></script>
+<script th:src="@{/mall/js/favorite-list.js}" type="text/javascript"></script>
+</body>
+</html>

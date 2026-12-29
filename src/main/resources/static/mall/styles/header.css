@@ -344,3 +344,9 @@
 .footer-info .info-text .nav-bottom a { padding: 0 8px; color: #9b9ea0;}
 .footer-info .info-text .copyright { padding-top: 5px;}
 .footer-info .info-text em { padding: 0 8px;}
+
+/* favorite-menu-height-fix */
+#header .center .fr .user:hover .selector {
+    height: auto;
+    max-height: 260px;
+}
