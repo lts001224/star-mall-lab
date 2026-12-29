@@ -28,6 +28,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import ltd.newbee.mall.controller.vo.NewBeeMallUserVO;
+import ltd.newbee.mall.controller.vo.NewBeeMallShoppingCartItemVO;
+import ltd.newbee.mall.service.NewBeeMallShoppingCartService;
 
 @Controller
 public class GoodsController {
@@ -36,6 +41,9 @@ public class GoodsController {
     private NewBeeMallGoodsService newBeeMallGoodsService;
     @Resource
     private NewBeeMallCategoryService newBeeMallCategoryService;
+
+    @Resource
+    private NewBeeMallShoppingCartService shoppingCartService;
 
     @GetMapping({"/search", "/search.html"})
     public String searchPage(@RequestParam Map<String, Object> params, HttpServletRequest request) {
@@ -82,7 +90,31 @@ public class GoodsController {
         }
         NewBeeMallGoodsDetailVO goodsDetailVO = new NewBeeMallGoodsDetailVO();
         BeanUtil.copyProperties(goods, goodsDetailVO);
-        goodsDetailVO.setGoodsCarouselList(goods.getGoodsCarousel().split(","));
+        Set<String> pictures = new LinkedHashSet<>();
+        if (StringUtils.hasText(goods.getGoodsCoverImg())) {
+            pictures.add(goods.getGoodsCoverImg().trim());
+        }
+        if (StringUtils.hasText(goods.getGoodsCarousel())) {
+            for (String picture : goods.getGoodsCarousel().split(",")) {
+                if (StringUtils.hasText(picture)) {
+                    pictures.add(picture.trim().replaceFirst("^https?://localhost:28089/goods-img/", "/goods-img/"));
+                }
+            }
+        }
+        if (pictures.isEmpty()) pictures.add("/mall/image/null-content.png");
+        goodsDetailVO.setGoodsCarouselList(pictures.toArray(new String[0]));
+        request.setAttribute("models", newBeeMallGoodsService.getRelatedModels(goods));
+        request.setAttribute("categoryId", goods.getGoodsCategoryId());
+        request.setAttribute("category", newBeeMallCategoryService.getCategoriesForSearch(goods.getGoodsCategoryId()));
+        request.setAttribute("stock", goods.getStockNum());
+        int limit = Math.min(goods.getStockNum(), Constants.SHOPPING_CART_ITEM_LIMIT_NUMBER);
+        request.setAttribute("limit", limit);
+        NewBeeMallUserVO user = (NewBeeMallUserVO) request.getSession().getAttribute(Constants.MALL_USER_SESSION_KEY);
+        int cartCount = shoppingCartService.getMyShoppingCartItems(user.getUserId()).stream()
+                .filter(item -> goodsId.equals(item.getGoodsId()))
+                .map(NewBeeMallShoppingCartItemVO::getGoodsCount).findFirst().orElse(0);
+        request.setAttribute("cartCount", cartCount);
+        request.setAttribute("initialQuantity", Math.min(limit, Math.max(1, cartCount)));
         request.setAttribute("goodsDetail", goodsDetailVO);
         return "mall/detail";
     }

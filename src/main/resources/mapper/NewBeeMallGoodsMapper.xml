@@ -150,6 +150,19 @@
         </where>
     </select>
 
+    <!-- 商品没有独立的 SKU 分组，仅展示同分类下同名或名称前缀匹配的在售款式。 -->
+    <select id="findRelatedModels" resultMap="BaseResultMap">
+        select goods_id, goods_name, goods_intro, goods_cover_img, selling_price
+        from tb_newbee_mall_goods_info
+        where goods_category_id = #{goodsCategoryId} and goods_sell_status = 0
+          and goods_id != #{goodsId} and stock_num > 0
+          and (goods_name = #{goodsName}
+            or locate(concat(goods_name, ' '), #{goodsName}) = 1
+            or locate(concat(#{goodsName}, ' '), goods_name) = 1)
+          and (goods_name != #{goodsName} or goods_intro != #{goodsIntro})
+        order by goods_id desc limit 5
+    </select>
+
     <select id="selectByPrimaryKeys" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>

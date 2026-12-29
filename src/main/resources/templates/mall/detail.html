@@ -1,169 +1,83 @@
 <!-- Copyright (c) 2019-2020 十三 all rights reserved. -->
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="mall/header::head-fragment('NewBee商城-商品详情','detail')">
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="|${goodsDetail.goodsName} - 新蜂商城|"></title>
+    <link rel="stylesheet" href="/mall/styles/product.css">
+    <script defer src="/mall/js/product.js"></script>
 </head>
-<body>
-<header th:replace="mall/header::header-fragment"></header>
-
-<div id="detail">
-    <!-- nav -->
-    <nav th:replace="mall/header::nav-fragment"></nav>
-
-    <div class="dc">
-        <div class="content w">
-            <div class="title fl">商品详情</div>
-            <div class="clear"></div>
-        </div>
+<body th:with="g=${goodsDetail}, user=${session.newBeeMallUser}">
+<header>
+    <nav class="wrap">
+        <a class="brand" href="/index"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M14 1 26 8v12l-12 7L2 20V8Z"/><path stroke="white" stroke-width="2.4" d="M9 19V9l10 10V9"/></svg>新蜂商城</a>
+        <a href="/index#new">新品</a><a href="/index#hot">热销商品</a><a href="/index#picks">为你推荐</a>
+        <a href="/search">全部商品</a><a href="/my-favorite">我的收藏</a><a href="/orders">我的订单</a>
+        <form action="/search"><input type="search" name="keyword" placeholder="搜索商品" aria-label="搜索商品" required maxlength="100"><button aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg></button></form>
+        <a class="icon" href="/shop-cart" aria-label="购物车"><svg viewBox="0 0 24 24"><path d="M1 3h3l3 13h12l3-10H5"/><circle cx="8" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><small th:text="${user.shopCartItemCount > 0 ? user.shopCartItemCount : ''}"></small></a>
+        <a class="icon" href="/personal" aria-label="个人中心"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+    </nav>
+</header>
+<main class="wrap" th:attr="data-id=${g.goodsId},data-price=${g.sellingPrice},data-count=${cartCount}">
+    <div class="crumb"><a href="/index">首页</a><a th:if="${category != null}" th:href="@{/search(goodsCategoryId=${categoryId})}" th:text="${category.currentCategoryName}"></a><span th:text="${g.goodsName}"></span></div>
+    <div class="product">
+        <section class="gallery" aria-label="商品图片">
+            <button class="main-photo" aria-label="放大商品图片">
+                <img id="cover" th:src="@{${g.goodsCarouselList[0]}}" th:alt="${g.goodsName}">
+                <span class="counter" th:text="|1 / ${#arrays.length(g.goodsCarouselList)}|"></span>
+                <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </button>
+            <div class="thumbs">
+                <button th:each="pic : ${g.goodsCarouselList}" th:attr="aria-current=${picStat.first},aria-label=|查看第${picStat.count}张图片|"><img th:src="@{${pic}}" alt=""></button>
+            </div>
+        </section>
+        <section class="info">
+            <h1 th:text="${g.goodsName}"></h1>
+            <p class="intro" th:text="${g.goodsIntro}"></p>
+            <div class="price"><span>¥</span><strong th:text="${g.sellingPrice}"></strong>
+                <del th:if="${g.originalPrice > g.sellingPrice}" th:text="|¥${g.originalPrice}|"></del>
+                <em th:if="${g.originalPrice > g.sellingPrice}" th:text="|直降 ${g.originalPrice - g.sellingPrice} 元|"></em>
+            </div>
+            <div th:unless="${#lists.isEmpty(models)}">
+                <h2>选择款式</h2>
+                <div class="models">
+                    <div aria-current="page"><img th:src="@{${g.goodsCoverImg}}" alt=""><span th:text="${g.goodsIntro}"></span></div>
+                    <a th:each="model : ${models}" th:href="@{/goods/detail/{id}(id=${model.goodsId})}" th:title="${model.goodsName}" th:attr="aria-label=|${model.goodsName} ${model.goodsIntro}|">
+                        <img th:src="@{${model.goodsCoverImg}}" alt=""><span th:text="${#strings.isEmpty(model.goodsIntro) ? model.goodsName : model.goodsIntro}"></span>
+                    </a>
+                </div>
+            </div>
+            <h2>送至</h2>
+            <a class="address" href="/personal"><span th:text="${#strings.isEmpty(user.address) ? '添加收货地址' : user.address}"></span> ›</a>
+            <div class="stock"><b th:text="${stock > 0 ? '现货' : '暂时缺货'}"></b><span th:text="|库存 ${stock} 件|"></span></div>
+            <div class="quantity">
+                <h2>数量</h2>
+                <div class="stepper"><button aria-label="减少数量">−</button><input type="number" aria-label="商品数量" th:min="${stock > 0 ? 1 : 0}" th:max="${limit}" th:value="${initialQuantity}" th:disabled="${stock == 0}"><button aria-label="增加数量">+</button></div>
+                <span th:if="${limit > 0}" th:text="|最多 ${limit} 件|"></span>
+            </div>
+            <div class="purchase">
+                <div class="total">合计 <strong></strong></div>
+                <div class="buttons">
+                    <button id="favoriteBtn" th:data-goods-id="${g.goodsId}" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 6c5-6 14-1 8.5 6Z"/></svg><span>收藏</span></button>
+                    <button id="add" th:disabled="${stock == 0}">加入购物车</button>
+                    <button id="buy" th:disabled="${stock == 0}" th:text="${stock > 0 ? '立即选购' : '暂时缺货'}"></button>
+                </div>
+            </div>
+        </section>
     </div>
-
-    <div class="intro mt20 w clearfix">
-        <div class="left fl" style="position: relative;">
-            <div class="swiper-container fl">
-                <img th:src="@{${goodsDetail.goodsCoverImg}}">
-            </div>
-        </div>
-        <div class="right fr">
-            <div class="h3 ml20 mt20" th:text="${goodsDetail.goodsName}">NewBeeMall</div>
-            <div class="sub_title mr40 ml20 mt10" th:text="${goodsDetail.goodsIntro}">NewBeeMall</div>
-            <div class="item_price mr40 ml20 mt10">
-                <th:block th:text="${goodsDetail.sellingPrice}+'.00 元'"></th:block>
-                <del>
-                    <th:block th:text="${goodsDetail.originalPrice}+'.00 元'"></th:block>
-                </del>
-            </div>
-
-            <div class="order">
-                <input class="car" type="button" th:onclick="'saveAndGoCart('+${goodsDetail.goodsId}+')'" value="立即选购"/>
-                <input class="car" type="button" th:onclick="'saveToCart('+${goodsDetail.goodsId}+')'" value="加入购物车"/>
-                <input id="favoriteBtn" class="car favorite-btn" type="button"
-                       th:data-goods-id="${goodsDetail.goodsId}"
-                       onclick="toggleFavorite(this)" value="收藏"/>
-            </div>
-            <div class="tb-extra ml20" id="J_tbExtra">
-                <dl>
-                    <dt>承诺</dt>
-                    <dd><a class="J_Cont" title="满足7天无理由退换货申请的前提下，包邮商品需要买家承担退货邮费，非包邮商品需要买家承担发货和退货邮费。" href="#"
-                           target="_blank"><img th:src="@{/mall/image/7d.jpg}">7天无理由</a></dd>
-                </dl>
-                <dl>
-                    <dt>支付</dt>
-                    <dd><a href="##" target="_blank"><img th:src="@{/mall/image/hua.png}">蚂蚁花呗</a><a href="##"
-                                                                                                     target="_blank"><img
-                            th:src="@{/mall/image/card.png}">信用卡支付</a><a href="##" target="_blank"><img
-                            th:src="@{/mall/image/ji.png}">集分宝</a></dd>
-                </dl>
-                <dl>
-                    <dt>支持</dt>
-                    <dd>折旧变现，买新更省钱。<a style="float:none;text-decoration: underline;" href="##">详情</a></dd>
-                </dl>
-
-            </div>
-        </div>
-        <div class="clear"></div>
-    </div>
-    <!-- 这里使用的是 th:utext 标签，用 th:text 不会解析 html，用 th:utext 会解析 html -->
-    <div class="goods mt20 w clearfix" th:utext="${goodsDetail.goodsDetailContent}">
-    </div>
-</div>
-
-<div th:replace="mall/footer::footer-fragment"></div>
-
-<!-- jQuery -->
-<script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
-<script th:src="@{/admin/plugins/sweetalert2/sweetalert2.all.min.js}"></script>
-<script th:src="@{/mall/js/search.js}" type="text/javascript"></script>
-<script th:src="@{/mall/js/favorite.js}" type="text/javascript"></script>
-<script type="text/javascript">
-    /**
-     * 添加到购物车
-     */
-    function saveToCart(id) {
-        var goodsCount = 1;
-        var data = {
-            "goodsId": id,
-            "goodsCount": goodsCount
-        };
-        $.ajax({
-            type: 'POST',
-            url: '/shop-cart',
-            contentType: 'application/json',
-            data: JSON.stringify(data),
-            success: function (result) {
-                if (result.resultCode == 200) {
-                    Swal.fire({
-                        title: "确认框",
-                        text: "添加成功",
-                        icon: "success",iconColor:"#1d953f",
-                        showCancelButton: true,
-                        confirmButtonText: '确认',
-                        cancelButtonText: '取消'
-                    }).then((flag) => {
-                           if (flag.value) {
-                                window.location.reload();
-                            }
-                        }
-                    );
-                } else {
-                    Swal.fire({
-                        text: result.message,
-                        icon: "error",iconColor:"#f05b72",
-                    });
-                }
-            },
-            error: function () {
-                Swal.fire({
-                    text: "操作失败",
-                    icon: "error",iconColor:"#f05b72",
-                });
-            }
-        });
-    }
-
-    /**
-     * 添加到购物车并跳转至购物车页面
-     */
-    function saveAndGoCart(id) {
-        var goodsCount = 1;
-        var data = {
-            "goodsId": id,
-            "goodsCount": goodsCount
-        };
-        $.ajax({
-            type: 'POST',
-            url: '/shop-cart',
-            contentType: 'application/json',
-            data: JSON.stringify(data),
-            success: function (result) {
-                if (result.resultCode == 200) {
-                    Swal.fire({
-                        title: "确认框",
-                        text: "已将商品加入购物车",
-                        icon: "success",iconColor:"#1d953f",
-                        showCancelButton: true,
-                        confirmButtonText: '去购物车结算',
-                        cancelButtonText: '留在当前页'
-                    }).then((flag) => {
-                            if (flag.value) {
-                                window.location.href = '/shop-cart';
-                            }
-                        }
-                    );
-                } else {
-                    Swal.fire({
-                        text: result.message,
-                        icon: "error",iconColor:"#f05b72",
-                    });
-                }
-            },
-            error: function () {
-                Swal.fire({
-                    text: "操作失败",
-                    icon: "error",iconColor:"#f05b72",
-                });
-            }
-        });
-    }
-</script>
+    <div class="tabs"><a href="#overview" aria-current="true">商品详情</a><a href="#specs">规格参数</a></div>
+    <section id="overview">
+        <div class="rich" th:if="${!#strings.isEmpty(g.goodsDetailContent) and !#strings.contains(g.goodsDetailContent,'商品介绍加载中')}" th:utext="${g.goodsDetailContent}"></div>
+        <div class="summary" hidden><img th:src="@{${g.goodsCarouselList[0]}}" alt=""><div><h2 th:text="${g.goodsName}"></h2><p th:text="${g.goodsIntro}"></p></div></div>
+    </section>
+    <section id="specs">
+        <h2>规格参数</h2>
+        <dl><dt>商品名称</dt><dd th:text="${g.goodsName}"></dd><dt>商品编号</dt><dd th:text="${g.goodsId}"></dd><dt>商品信息</dt><dd th:text="${g.goodsIntro}"></dd></dl>
+    </section>
+</main>
+<footer class="wrap"><a href="/index">新蜂商城</a><a href="#top">返回顶部 ↑</a></footer>
+<dialog aria-label="商品大图"><form method="dialog"><button aria-label="关闭大图">×</button></form><img alt="商品大图"></dialog>
+<div role="status" hidden></div>
 </body>
 </html>

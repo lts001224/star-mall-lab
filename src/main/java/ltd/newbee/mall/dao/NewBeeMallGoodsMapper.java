@@ -22,6 +22,8 @@ public interface NewBeeMallGoodsMapper {
 
     int insertSelective(NewBeeMallGoods record);
 
+    List<NewBeeMallGoods> findRelatedModels(NewBeeMallGoods goods);
+
     NewBeeMallGoods selectByPrimaryKey(Long goodsId);
 
     NewBeeMallGoods selectByCategoryIdAndName(@Param("goodsName") String goodsName, @Param("goodsCategoryId") Long goodsCategoryId);

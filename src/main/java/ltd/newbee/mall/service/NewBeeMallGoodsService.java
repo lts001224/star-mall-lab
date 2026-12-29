@@ -55,6 +55,8 @@ public interface NewBeeMallGoodsService {
      */
     NewBeeMallGoods getNewBeeMallGoodsById(Long id);
 
+    List<NewBeeMallGoods> getRelatedModels(NewBeeMallGoods goods);
+
     /**
      * 批量修改销售状态(上架下架)
      *

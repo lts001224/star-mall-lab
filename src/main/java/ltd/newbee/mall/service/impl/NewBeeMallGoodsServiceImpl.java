@@ -98,6 +98,11 @@ public class NewBeeMallGoodsServiceImpl implements NewBeeMallGoodsService {
     }
 
     @Override
+    public List<NewBeeMallGoods> getRelatedModels(NewBeeMallGoods goods) {
+        return goodsMapper.findRelatedModels(goods);
+    }
+
+    @Override
     public NewBeeMallGoods getNewBeeMallGoodsById(Long id) {
         NewBeeMallGoods newBeeMallGoods = goodsMapper.selectByPrimaryKey(id);
         if (newBeeMallGoods == null) {
