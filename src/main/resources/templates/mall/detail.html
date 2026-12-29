@@ -36,6 +36,9 @@
             <div class="order">
                 <input class="car" type="button" th:onclick="'saveAndGoCart('+${goodsDetail.goodsId}+')'" value="立即选购"/>
                 <input class="car" type="button" th:onclick="'saveToCart('+${goodsDetail.goodsId}+')'" value="加入购物车"/>
+                <input id="favoriteBtn" class="car favorite-btn" type="button"
+                       th:data-goods-id="${goodsDetail.goodsId}"
+                       onclick="toggleFavorite(this)" value="收藏"/>
             </div>
             <div class="tb-extra ml20" id="J_tbExtra">
                 <dl>
@@ -70,6 +73,7 @@
 <script th:src="@{/admin/plugins/jquery/jquery.min.js}"></script>
 <script th:src="@{/admin/plugins/sweetalert2/sweetalert2.all.min.js}"></script>
 <script th:src="@{/mall/js/search.js}" type="text/javascript"></script>
+<script th:src="@{/mall/js/favorite.js}" type="text/javascript"></script>
 <script type="text/javascript">
     /**
      * 添加到购物车
