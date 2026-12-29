@@ -25,6 +25,15 @@ public class NewBeeMallIndexConfigGoodsVO implements Serializable {
 
     private Integer sellingPrice;
 
+    private Integer originalPrice;
+    private Integer stockNum;
+
+    public Integer getOriginalPrice() { return originalPrice; }
+    public void setOriginalPrice(Integer originalPrice) { this.originalPrice = originalPrice; }
+
+    public Integer getStockNum() { return stockNum; }
+    public void setStockNum(Integer stockNum) { this.stockNum = stockNum; }
+
     private String tag;
 
     public Long getGoodsId() {

@@ -1022,3 +1022,13 @@ INSERT INTO `tb_newbee_mall_user` VALUES (1, '十三', '13700002703', 'e10adc394
 INSERT INTO `tb_newbee_mall_user` VALUES (6, '测试用户1', '13711113333', 'dda01dc6d334badcd031102be6bee182', '测试用户1', '上海浦东新区XX路XX号 999 137xxxx7797', 0, 0, '2019-08-29 10:51:39');
 INSERT INTO `tb_newbee_mall_user` VALUES (7, '测试用户2测试用户2测试用户2测试用户2', '13811113333', 'dda01dc6d334badcd031102be6bee182', '测试用户2', '杭州市西湖区xx小区x幢419 十三 137xxxx2703', 0, 0, '2019-08-29 10:55:08');
 INSERT INTO `tb_newbee_mall_user` VALUES (8, '测试用户3', '13911113333', 'dda01dc6d334badcd031102be6bee182', '测试用户3', '杭州市西湖区xx小区x幢419 十三 137xxxx2703', 0, 0, '2019-08-29 10:55:16');
+CREATE TABLE IF NOT EXISTS `tb_newbee_mall_user_favorite` (
+  `favorite_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '收藏记录主键ID',
+  `user_id` bigint(20) NOT NULL COMMENT '收藏用户ID，关联用户表主键',
+  `goods_id` bigint(20) NOT NULL COMMENT '被收藏商品ID，关联商品表主键',
+  `create_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '收藏创建时间',
+  PRIMARY KEY (`favorite_id`),
+  UNIQUE KEY `uk_user_goods` (`user_id`, `goods_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_goods_id` (`goods_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户商品收藏表';

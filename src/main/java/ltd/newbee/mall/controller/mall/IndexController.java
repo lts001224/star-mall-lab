@@ -24,6 +24,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.Collections;
+import java.util.stream.Collectors;
+import ltd.newbee.mall.controller.vo.NewBeeMallUserVO;
+import ltd.newbee.mall.controller.vo.NewBeeMallShoppingCartItemVO;
+import ltd.newbee.mall.service.NewBeeMallShoppingCartService;
 
 @Controller
 public class IndexController {
@@ -36,6 +41,9 @@ public class IndexController {
 
     @Resource
     private NewBeeMallCategoryService newBeeMallCategoryService;
+
+    @Resource
+    private NewBeeMallShoppingCartService shoppingCartService;
 
     @GetMapping({"/index", "/", "/index.html"})
     public String indexPage(HttpServletRequest request) {
@@ -52,6 +60,11 @@ public class IndexController {
         request.setAttribute("hotGoodses", hotGoodses);//热销商品
         request.setAttribute("newGoodses", newGoodses);//新品
         request.setAttribute("recommendGoodses", recommendGoodses);//推荐商品
+        NewBeeMallUserVO user = (NewBeeMallUserVO) request.getSession().getAttribute(Constants.MALL_USER_SESSION_KEY);
+        List<Long> cartIds = user == null ? Collections.emptyList() :
+                shoppingCartService.getMyShoppingCartItems(user.getUserId()).stream()
+                        .map(NewBeeMallShoppingCartItemVO::getGoodsId).collect(Collectors.toList());
+        request.setAttribute("cartIds", cartIds);
         return "mall/index";
     }
 }
