@@ -55,6 +55,7 @@ public class NeeBeeMallWebMvcConfigurer implements WebMvcConfigurer {
                 .addPathPatterns("/orders/**")            
                 .addPathPatterns("/personal")
                 .addPathPatterns("/personal/updateInfo")
+                .addPathPatterns("/my-favorite")
                 .addPathPatterns("/selectPayType")
                 .addPathPatterns("/payPage");
     }

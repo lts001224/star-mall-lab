@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ltd.newbee.mall.dao.NewBeeMallUserFavoriteMapper">
+
+    <!-- 收藏表字段映射 -->
+    <resultMap id="BaseResultMap"
+               type="ltd.newbee.mall.entity.NewBeeMallUserFavorite">
+        <id column="favorite_id" jdbcType="BIGINT" property="favoriteId"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="goods_id" jdbcType="BIGINT" property="goodsId"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+
+    <!-- 收藏列表关联商品信息的字段映射 -->
+    <resultMap id="FavoriteVOResultMap"
+               type="ltd.newbee.mall.controller.vo.NewBeeMallUserFavoriteVO">
+        <id column="favorite_id" jdbcType="BIGINT" property="favoriteId"/>
+        <result column="goods_id" jdbcType="BIGINT" property="goodsId"/>
+        <result column="goods_name" jdbcType="VARCHAR" property="goodsName"/>
+        <result column="goods_cover_img" jdbcType="VARCHAR" property="goodsCoverImg"/>
+        <result column="selling_price" jdbcType="INTEGER" property="sellingPrice"/>
+        <result column="create_time" jdbcType="VARCHAR" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        favorite_id, user_id, goods_id, create_time
+    </sql>
+
+    <!-- 新增收藏，只插入非空字段 -->
+    <insert id="insertSelective"
+            parameterType="ltd.newbee.mall.entity.NewBeeMallUserFavorite"
+            useGeneratedKeys="true"
+            keyProperty="favoriteId">
+        insert into tb_newbee_mall_user_favorite
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="goodsId != null">
+                goods_id,
+            </if>
+            <if test="createTime != null">
+                create_time,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                #{userId,jdbcType=BIGINT},
+            </if>
+            <if test="goodsId != null">
+                #{goodsId,jdbcType=BIGINT},
+            </if>
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 判断当前用户是否已经收藏该商品 -->
+    <select id="selectByUserIdAndGoodsId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_newbee_mall_user_favorite
+        where user_id = #{userId,jdbcType=BIGINT}
+          and goods_id = #{goodsId,jdbcType=BIGINT}
+        limit 1
+    </select>
+
+    <!-- 查询我的收藏列表，关联商品主表 -->
+    <select id="selectFavoriteVOListByUserId" resultMap="FavoriteVOResultMap">
+        select
+            f.favorite_id,
+            f.goods_id,
+            f.create_time,
+            g.goods_name,
+            g.goods_cover_img,
+            g.selling_price
+        from tb_newbee_mall_user_favorite f
+        left join tb_newbee_mall_goods_info g
+            on f.goods_id = g.goods_id
+        where f.user_id = #{userId,jdbcType=BIGINT}
+        order by f.favorite_id desc
+    </select>
+
+    <!-- 取消收藏：同时限定用户和商品，防止删除别人的收藏 -->
+    <delete id="deleteByUserIdAndGoodsId">
+        delete from tb_newbee_mall_user_favorite
+        where user_id = #{userId,jdbcType=BIGINT}
+          and goods_id = #{goodsId,jdbcType=BIGINT}
+    </delete>
+
+</mapper>
